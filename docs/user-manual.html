@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResumeScorer — User Manual</title>
+<style>
+  :root{
+    --bg:#0f1117; --panel:#171a23; --panel2:#1e222e; --ink:#e7e9ee; --muted:#9aa3b2;
+    --line:#2a2f3d; --accent:#5b8cff; --accent2:#22c55e; --warn:#f59e0b; --bad:#ef4444;
+    --os:#5b8cff; --sp:#22c55e; --prod:#f59e0b; --tech:#a78bfa; --bonus:#ec4899;
+    --radius:14px; --mono:"SFMono-Regular",ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px 120px}
+  header.hero{padding:56px 0 28px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .kick{color:var(--accent);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+  h1{font-size:42px;line-height:1.1;margin:10px 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:18px;max-width:70ch}
+  nav.toc{position:sticky;top:0;background:rgba(15,17,23,.86);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:28px;z-index:5;font-size:14px}
+  nav.toc a{color:var(--muted);text-decoration:none;margin-right:18px;white-space:nowrap}
+  nav.toc a:hover{color:var(--accent)}
+  h2{font-size:27px;margin:46px 0 6px;letter-spacing:-.01em;scroll-margin-top:64px}
+  h2 .n{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:10px;font-size:20px;opacity:.8}
+  h3{font-size:19px;margin:26px 0 4px}
+  p{margin:10px 0}
+  a{color:var(--accent)}
+  code{font-family:var(--mono);background:var(--panel2);padding:.12em .42em;border-radius:6px;font-size:.88em}
+  pre{background:#0b0d13;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;
+    overflow:auto;font-family:var(--mono);font-size:13.5px;line-height:1.55}
+  pre .c{color:#6b7280}
+  pre .g{color:#7dd3a8}
+  pre .y{color:#fcd34d}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin:16px 0}
+  .grid{display:grid;gap:14px}
+  @media(min-width:740px){.grid.c2{grid-template-columns:1fr 1fr}.grid.c3{grid-template-columns:1fr 1fr 1fr}}
+  .callout{border-left:3px solid var(--accent);background:var(--panel2);border-radius:0 12px 12px 0;padding:14px 18px;margin:18px 0}
+  .callout.warn{border-color:var(--warn)} .callout.good{border-color:var(--accent2)} .callout.bad{border-color:var(--bad)}
+  .callout b{color:var(--ink)}
+  .check{border:1px dashed var(--accent);border-radius:12px;padding:14px 18px;margin:20px 0;background:rgba(91,140,255,.05)}
+  .check .lab{color:var(--accent);font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+  .check details{margin-top:8px}
+  .check summary{cursor:pointer;color:var(--muted)}
+  .check details[open] summary{color:var(--ink)}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
+  td code{font-size:.85em}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
+  .pill.cpu{background:rgba(245,158,11,.16);color:#fbbf24}
+  .pill.ok{background:rgba(34,197,94,.16);color:#4ade80}
+  /* pipeline */
+  .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin:18px 0}
+  .step{flex:1 1 150px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .step .t{font-weight:700;font-size:14px}
+  .step .d{color:var(--muted);font-size:12.5px;margin-top:3px}
+  .step .f{font-family:var(--mono);font-size:11px;color:var(--accent);margin-top:6px}
+  .arrow{align-self:center;color:var(--muted)}
+  /* rubric bars */
+  .bar{display:flex;align-items:center;gap:12px;margin:8px 0}
+  .bar .name{width:170px;font-size:14px}
+  .bar .track{flex:1;height:22px;background:var(--panel2);border-radius:7px;overflow:hidden}
+  .bar .fill{height:100%;border-radius:7px;display:flex;align-items:center;justify-content:flex-end;
+    padding-right:8px;color:#0b0d13;font-weight:700;font-size:12px}
+  .bar .max{width:54px;text-align:right;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+  footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  .toprule{height:3px;background:linear-gradient(90deg,var(--os),var(--sp),var(--prod),var(--tech),var(--bonus));border:0;margin:0}
+</style>
+</head>
+<body>
+<hr class="toprule">
+<div class="wrap">
+<header class="hero">
+  <div class="kick">ResumeScorer · User Manual</div>
+  <h1>Score a resume the way a hiring bot would — then beat it, honestly.</h1>
+  <p class="sub">A local, private pipeline that reads a resume PDF, enriches it with GitHub signals, and scores it out of 120 — plus a Claude skill + agent that turn the score into a prioritized edit plan. Runs offline on your machine. <span class="pill cpu">CPU mode</span> <span class="pill ok">no data leaves the laptop</span></p>
+</header>
+
+<nav class="toc">
+  <a href="#model">Mental model</a>
+  <a href="#pipeline">How it works</a>
+  <a href="#rubric">The rubric</a>
+  <a href="#run">Running it</a>
+  <a href="#report">Reading a report</a>
+  <a href="#loop">Optimize loop</a>
+  <a href="#skill">Skill &amp; agent</a>
+  <a href="#trouble">Troubleshooting</a>
+  <a href="#next">Next steps</a>
+</nav>
+
+<!-- 1 -->
+<h2 id="model"><span class="n">1</span>The mental model (read this first)</h2>
+<p>Before any commands: hold one picture in your head. A resume goes in as a PDF. A local language model reads it section by section, pulls your GitHub repos if it can find your profile link, and grades the result against a fixed rubric. Out comes a number, a breakdown, and a list of weaknesses.</p>
+<p>The single most useful thing to internalize: <b>this bot grades <i>legibility to a machine</i>, not your worth.</b> Two-thirds of the score lives in open-source and self-projects, and both are verified through GitHub. So the resume that wins isn't the one with the most words — it's the one whose real work is <i>machine-visible</i>: a GitHub link, a live demo URL, a quantified outcome.</p>
+<div class="check">
+  <div class="lab">Check yourself</div>
+  A candidate has shipped three serious side projects but lists them as plain text with no links and no GitHub URL on the resume. Will this bot score their <i>self-projects</i> high or low — and is that a problem with the candidate or the resume?
+  <details><summary>Show answer</summary>
+  Low — and it's a <b>resume</b> problem, not a candidate problem. The work exists but is invisible to a verifier that keys on links and GitHub. This is a "legibility gap," and it's the cheapest kind to fix: add the URLs. Keep this distinction; the whole optimize loop runs on it.</details>
+</div>
+
+<!-- 2 -->
+<h2 id="pipeline"><span class="n">2</span>How the pipeline works</h2>
+<p>Five stages. Each box names the file that does the work, so when something breaks you know where to look.</p>
+<div class="flow">
+  <div class="step"><div class="t">1 · Extract text</div><div class="d">PDF → Markdown-ish text</div><div class="f">pymupdf_rag.py</div></div>
+  <div class="arrow">→</div>
+  <div class="step"><div class="t">2 · Parse sections</div><div class="d">LLM fills JSON per section (basics, work, projects…)</div><div class="f">pdf.py + prompts/</div></div>
+  <div class="arrow">→</div>
+  <div class="step"><div class="t">3 · GitHub enrich</div><div class="d">If a GitHub URL is found: fetch repos, pick top 7</div><div class="f">github.py</div></div>
+  <div class="arrow">→</div>
+  <div class="step"><div class="t">4 · Evaluate</div><div class="d">Strict rubric scoring + evidence</div><div class="f">evaluator.py</div></div>
+  <div class="arrow">→</div>
+  <div class="step"><div class="t">5 · Output</div><div class="d">Print report + append CSV row</div><div class="f">score.py</div></div>
+</div>
+<div class="callout warn"><b>Two failure points worth knowing.</b> If stage&nbsp;2 can't parse the <code>basics</code> section, the whole run <i>aborts</i> on purpose (better no score than a garbage one). And stage&nbsp;3 only runs if your resume literally contains your GitHub URL — no link, no 35-point category.</div>
+
+<!-- 3 -->
+<h2 id="rubric"><span class="n">3</span>The rubric — where points actually live</h2>
+<p>120 points total. The bar lengths <i>are</i> the strategy: spend effort where the points are.</p>
+<div class="card">
+  <div class="bar"><div class="name">Open source</div><div class="track"><div class="fill" style="width:100%;background:var(--os)">35</div></div><div class="max">/35</div></div>
+  <div class="bar"><div class="name">Self projects</div><div class="track"><div class="fill" style="width:85.7%;background:var(--sp)">30</div></div><div class="max">/30</div></div>
+  <div class="bar"><div class="name">Production experience</div><div class="track"><div class="fill" style="width:71.4%;background:var(--prod)">25</div></div><div class="max">/25</div></div>
+  <div class="bar"><div class="name">Technical skills</div><div class="track"><div class="fill" style="width:28.5%;background:var(--tech)">10</div></div><div class="max">/10</div></div>
+  <div class="bar"><div class="name">Bonus</div><div class="track"><div class="fill" style="width:57%;background:var(--bonus)">+20</div></div><div class="max">+20</div></div>
+</div>
+<p><b>Open source (35) + Self projects (30) = 65% of the base, both GitHub-verified.</b> Production caps at 25 — you can't out-experience a senior here and you don't need to. Deductions subtract for vague claims, padding, and unevidenced metrics.</p>
+<div class="callout"><b>The economic read.</b> Rank every possible edit by <code>(points recoverable × weight) ÷ effort</code>. A GitHub link you forgot to add is near-infinite ROI — one line, up to 35 points unlocked. Rewriting a job bullet for the 25-point capped category is low ROI. That ratio is the agent's entire job.</p>
+<div class="check">
+  <div class="lab">Check yourself</div>
+  You have 30 minutes before sending a resume. Two options: (a) add your GitHub URL and three live-demo links to existing projects, or (b) reword five bullet points in your work-experience section. Which moves the score more?
+  <details><summary>Show answer</summary>
+  (a), by a wide margin. Option (a) unlocks the two heaviest GitHub-verified categories (65 points of headroom). Option (b) polishes the capped 25-point category. Same 30 minutes, very different leverage. This is the rubric thinking in action.</details>
+</div>
+
+<!-- 4 -->
+<h2 id="run"><span class="n">4</span>Running it</h2>
+<h3>Score one resume</h3>
+<pre><span class="c"># from anywhere — refreshes PATH, uses the venv, routes the report</span>
+&amp; "C:\Users\a2021\dev\hiring-agent\score_resume.ps1" -Pdf "C:\path\to\resume.pdf"
+<span class="c"># higher quality, slower:</span>  -Model gemma3:12b</pre>
+<h3>Score the whole corpus</h3>
+<pre><span class="c"># Richard's 4 Toronto resumes + the deduped ScoutLane sample set</span>
+&amp; "...\ResumeScorer\scripts\batch_score.ps1"
+&amp; "...\ResumeScorer\scripts\batch_score.ps1" -Model gemma3:1b   <span class="c"># fast benchmark</span></pre>
+<div class="callout warn"><b>It is slow on CPU.</b> A cold resume runs ~6 extraction calls + an evaluation pass — minutes each. <b>Always run scoring in the background</b> and read the <code>.txt</code> report when it finishes. First run on a PDF caches extraction (<code>cache\</code>), so re-runs are faster.</div>
+<table>
+  <tr><th>Model</th><th>Speed (CPU)</th><th>Quality</th><th>Use for</th></tr>
+  <tr><td><code>gemma3:1b</code></td><td>Fastest</td><td>Rough</td><td>Broad benchmark across many resumes</td></tr>
+  <tr><td><code>gemma3:4b</code> <span class="pill ok">default</span></td><td>Slow</td><td>Solid</td><td>Your real resumes</td></tr>
+  <tr><td><code>gemma3:12b</code></td><td>Slowest</td><td>Best</td><td>Final confirmation on finalists</td></tr>
+</table>
+
+<!-- 5 -->
+<h2 id="report"><span class="n">5</span>Reading a report</h2>
+<p>Every run prints this shape. Read it top-down, but <b>spend your attention on the <span style="color:var(--accent2)">evidence</span> and <span style="color:var(--warn)">areas for improvement</span></b> — those are the model's literal reasons, and reasons are what you act on.</p>
+<pre>================================================================
+📊 RESUME EVALUATION RESULTS FOR: Richard Pillaca
+================================================================
+🎯 OVERALL SCORE: <span class="y">62.0/100</span>
+
+📈 DETAILED SCORES:
+🌐 Open Source:          <span class="y">8</span>/35
+   <span class="g">Evidence:</span> Few public repos; no merged PRs to known projects.
+🚀 Self Projects:        <span class="y">22</span>/30
+   <span class="g">Evidence:</span> Strong projects; some lack live links.
+🏢 Production Experience:<span class="y">18</span>/25
+💻 Technical Skills:     <span class="y">9</span>/10
+⭐ BONUS POINTS: 5
+⚠️  DEDUCTIONS: -0
+✅ KEY STRENGTHS: ...
+🔧 AREAS FOR IMPROVEMENT:
+  1. Add GitHub URL to header; surface OSS contributions.
+  2. Add live demo links to the two flagship projects.</pre>
+<p class="sub" style="font-size:14px">Illustrative shape — your real numbers live in <code>results\*.txt</code> and accumulate in <code>results\resume_evaluations.csv</code> (one row per run, so you can compare versions).</p>
+<div class="callout good"><b>Trust gaps, not the absolute number.</b> It's a small model at temperature 0.1 — the total wobbles run to run. What's stable and actionable is the <i>pattern</i>: which categories are starved and <i>why</i>.</div>
+
+<!-- 6 -->
+<h2 id="loop"><span class="n">6</span>The optimize loop</h2>
+<p>This is the whole point. Four steps, repeated until the score stops climbing.</p>
+<div class="grid c2">
+  <div class="card"><b>1 · Baseline</b><br>Score the current resume. Save the report.</div>
+  <div class="card"><b>2 · Diagnose</b><br>For each weak category, ask: legibility gap (work exists, bot can't see it) or substance gap (work isn't there yet)?</div>
+  <div class="card"><b>3 · Edit the legibility gaps</b><br>Add the GitHub URL, the demo links, the quantified outcomes. Free points. <b>Never invent.</b></div>
+  <div class="card"><b>4 · Re-score &amp; compare</b><br>New CSV row vs old. Did the gap close? Repeat.</div>
+</div>
+<div class="callout bad"><b>The one hard rule.</b> Never add a project, metric, employer, or OSS contribution that isn't real to chase a number. The bot is a mirror for legibility, not a license to fabricate. Unknown fact → mark <code>[VERIFY: …]</code> and ask. A gamed resume fails the human on the other side.</div>
+
+<!-- 7 -->
+<h2 id="skill"><span class="n">7</span>The skill &amp; agent ecosystem</h2>
+<p>You don't have to remember any of the commands. Two pieces wire this into Claude Code:</p>
+<table>
+  <tr><th>Piece</th><th>Lives at</th><th>What it does</th></tr>
+  <tr><td><code>score-resume</code> skill</td><td><code>~/.claude/skills/</code></td><td>Say "score my resume" / "optimize my resume" — it runs the pipeline, reads the report, applies the rubric + honesty rules.</td></tr>
+  <tr><td><code>resume-optimizer</code> agent</td><td><code>~/.claude/agents/</code></td><td>Takes a score report, returns a ranked, weight-aware edit plan (legibility first, never invents).</td></tr>
+</table>
+<p>Full operator detail — session recipes, the data flow diagram — is in <code>AGENTS.md</code>. The rubric deep-dive is in <code>docs/rubric-explained.md</code>.</p>
+
+<!-- 8 -->
+<h2 id="trouble"><span class="n">8</span>Troubleshooting</h2>
+<table>
+  <tr><th>Symptom</th><th>Cause → Fix</th></tr>
+  <tr><td>Report file is <b>0 bytes</b>, exit 0</td><td>Extraction aborted (a section failed) — check the <code>.log</code>. Often a model hiccup; re-run.</td></tr>
+  <tr><td><code>UnicodeEncodeError … charmap</code></td><td>Redirected stdout on Windows is cp1252. The scripts set <code>PYTHONUTF8=1</code>; if calling python directly, set it too.</td></tr>
+  <tr><td><code>CUDA error: device kernel image is invalid</code></td><td>GPU path crashing — driver too old (see §9). CPU is forced via <code>OLLAMA_LLM_LIBRARY=cpu_avx2</code>; make sure that env var is set and restart Ollama.</td></tr>
+  <tr><td>"could not connect to ollama"</td><td>Server down. Run <code>ollama serve</code> (or relaunch the Ollama app), retry.</td></tr>
+  <tr><td>Empty / weak GitHub section, or rate-limit messages</td><td>Unauthenticated GitHub = 60 req/hr. Add <code>GITHUB_TOKEN=</code> to the repo <code>.env</code> (classic PAT, no scopes) → 5000/hr.</td></tr>
+  <tr><td>Score looks wrong</td><td>Delete <code>cache\resumecache_&lt;name&gt;.json</code> + <code>githubcache_&lt;name&gt;.json</code> and re-run (stale cache).</td></tr>
+</table>
+
+<!-- 9 -->
+<h2 id="next"><span class="n">9</span>Why CPU, and what's next</h2>
+<div class="callout warn"><b>Why this runs on CPU.</b> The RTX 4060 is present, but the NVIDIA driver is <b>546.01</b> (late 2023), too old for Ollama 0.30.9's bundled CUDA runtime — the GPU path crashes. We forced CPU (Ollama-scoped, so your GPU stays available to other ML tools). It works on 32 GB RAM; it's just slower.</div>
+<h3>Highest-value next moves</h3>
+<ol>
+  <li><b>Update the NVIDIA driver to ≥ 550</b>, then remove the <code>OLLAMA_LLM_LIBRARY</code> user env var and restart Ollama. Expect a <b>10–20× speedup</b> — scoring drops from minutes to seconds, and <code>gemma3:12b</code> becomes practical.</li>
+  <li><b>Add a <code>GITHUB_TOKEN</code></b> to the repo <code>.env</code> before any batch run — avoids the 60/hr throttle so GitHub enrichment is complete for every resume.</li>
+  <li><b>Re-score your finalists on <code>gemma3:12b</code></b> for a steadier number once GPU is back.</li>
+  <li><b>Run the optimize loop</b> on your strongest target-role resume; act on the legibility gaps first.</li>
+</ol>
+<p>Live benchmark results and the grounded action list are written to <code>docs/next-steps.md</code> and <code>results/</code>.</p>
+
+<footer>
+  ResumeScorer · wraps <a href="https://github.com/interviewstreet/hiring-agent">interviewstreet/hiring-agent</a> (MIT, © HackerRank) · local Ollama · built 2026-06-25.<br>
+  Drafts and advises only — you make every resume change. Honesty over score, always.
+</footer>
+</div>
+</body>
+</html>
